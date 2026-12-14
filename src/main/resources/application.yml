@@ -1,0 +1,29 @@
+server:
+  port: ${SERVER_PORT:8081}
+spring:
+  application:
+    name: customer-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/customer_db}
+    username: ${DB_USERNAME:customer}
+    password: ${DB_PASSWORD:customer}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+  sql:
+    init:
+      mode: never
+outbox:
+  publish-delay-ms: ${OUTBOX_PUBLISH_DELAY_MS:2000}
