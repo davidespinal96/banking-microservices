@@ -30,7 +30,7 @@ Fecha de auditoría: 12 de diciembre de 2026. Fuente revisada: `docs/ENUNCIADO.m
 | Archivo SQL | `BaseDatos.sql` | Completo | Script ejecutado en dos bases temporales limpias aisladas; se verificó el número de tablas y luego se eliminaron esas bases. |
 | Postman JSON | `postman/` | Completo | Colección ejecutada correctamente mediante Newman, el runner CLI compatible con Postman. |
 | Archivo comprimido | `Banking-Microservices.zip` | Completo | Contiene fuentes y documentación, incluido archivos ocultos de configuración de desarrollo; excluye `target` y `.env`. |
-| Repositorio público GitHub y URL | No hay directorio `.git` ni remoto configurado | Pendiente | Requiere crear/publicar el repositorio y proporcionar su URL en la plataforma de entrega. |
+| Repositorio público GitHub y URL | Repositorio `davidespinal96/banking-microservices`, remoto `origin`, rama `main` | Completo | Proyecto publicado en https://github.com/davidespinal96/banking-microservices con commits agrupados por funcionalidad. |
 
 ## Problemas encontrados y corregidos
 
@@ -62,7 +62,7 @@ Fecha de auditoría: 12 de diciembre de 2026. Fuente revisada: `docs/ENUNCIADO.m
 - La ejecución final de `docker compose up --build` requiere acceso a Maven Central desde BuildKit. En esta sesión el builder no tuvo conectividad. El stack de la versión auditada sí se levantó a partir de los JAR compilados y se probó funcionalmente.
 - `psql` no está instalado en Windows; se usó el cliente incluido en las imágenes PostgreSQL para ejecutar el script contra bases temporales aisladas.
 - La colección completa se ejecutó con Newman; no se hizo importación interactiva en la aplicación Postman.
-- No hay repositorio GitHub configurado ni se publicó el proyecto. El archivo ZIP local sí está generado.
+- El proyecto se publicó en GitHub en `https://github.com/davidespinal96/banking-microservices`, rama `main`.
 
 ## Instrucciones de ejecución y prueba
 
