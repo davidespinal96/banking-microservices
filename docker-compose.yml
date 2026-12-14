@@ -1,0 +1,94 @@
+services:
+  customer-service:
+    build: .
+    ports:
+      - "${CUSTOMER_SERVICE_PORT:-8081}:8081"
+    environment:
+      DB_URL: jdbc:postgresql://customer-db:5432/customer_db
+      DB_USERNAME: ${CUSTOMER_DB_USER:-customer}
+      DB_PASSWORD: ${CUSTOMER_DB_PASSWORD:-customer}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USER:-app}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-app}
+    depends_on:
+      customer-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks: [banking]
+
+  account-service:
+    build:
+      context: ./account-service
+    ports:
+      - "${ACCOUNT_SERVICE_PORT:-8082}:8082"
+    environment:
+      DB_URL: jdbc:postgresql://account-db:5432/account_db
+      DB_USERNAME: ${ACCOUNT_DB_USER:-account}
+      DB_PASSWORD: ${ACCOUNT_DB_PASSWORD:-account}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USER:-app}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-app}
+    depends_on:
+      account-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks: [banking]
+
+  customer-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: customer_db
+      POSTGRES_USER: ${CUSTOMER_DB_USER:-customer}
+      POSTGRES_PASSWORD: ${CUSTOMER_DB_PASSWORD:-customer}
+    ports:
+      - "${CUSTOMER_DB_PORT:-5433}:5432"
+    volumes:
+      - customer-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d customer_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [banking]
+
+  account-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: account_db
+      POSTGRES_USER: ${ACCOUNT_DB_USER:-account}
+      POSTGRES_PASSWORD: ${ACCOUNT_DB_PASSWORD:-account}
+    ports:
+      - "${ACCOUNT_DB_PORT:-5434}:5432"
+    volumes:
+      - account-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d account_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [banking]
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-app}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-app}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks: [banking]
+
+networks:
+  banking:
+    driver: bridge
+
+volumes:
+  customer-data:
+  account-data:
